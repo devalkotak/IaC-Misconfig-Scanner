@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e .
+      - run: python -m unittest discover -s tests -v
+      - name: Scan the checked-in vulnerable fixtures (expected to fail)
+        run: |
+          iac-misconfig-scanner tests/fixtures/vulnerable --json-output vulnerable-report.json || true
+      - name: Scan the checked-in clean fixture (must pass)
+        run: iac-misconfig-scanner tests/fixtures/clean

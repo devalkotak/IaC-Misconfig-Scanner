@@ -1,0 +1,104 @@
+{
+  "check_count": 6,
+  "compliance_percent": 66.7,
+  "directory": "samples/grc-aws-lab-recreation",
+  "fail_count": 2,
+  "findings": [
+    {
+      "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 2.1.4",
+      "detail": "",
+      "iso27001": [
+        "A.8.3 (Information access restriction)"
+      ],
+      "observed": "aws_s3_bucket_public_access_block.employee_docs: block_public_acls=false, block_public_policy=false, ignore_public_acls=false, restrict_public_buckets=false",
+      "remediation": "Add an aws_s3_bucket_public_access_block resource with all four flags set to true.",
+      "resource_address": "aws_s3_bucket.employee_docs",
+      "rule_id": "IAC-S3-001",
+      "severity": "HIGH",
+      "source_file": "s3.tf",
+      "status": "FAIL",
+      "title": "S3 bucket has Block Public Access enabled on all four settings"
+    },
+    {
+      "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 2.1.1",
+      "detail": "no policy means no aws:SecureTransport deny condition can exist",
+      "iso27001": [
+        "A.8.24 (Use of cryptography)"
+      ],
+      "observed": "no aws_s3_bucket_policy resource references this bucket",
+      "remediation": "Attach an aws_s3_bucket_policy with a Deny statement on Bool aws:SecureTransport = false.",
+      "resource_address": "aws_s3_bucket.employee_docs",
+      "rule_id": "IAC-S3-002",
+      "severity": "HIGH",
+      "source_file": "s3.tf",
+      "status": "FAIL",
+      "title": "S3 bucket policy denies non-TLS requests"
+    },
+    {
+      "cis_requirement": "Out of CIS AWS Foundations Benchmark scope",
+      "detail": "checks that a configuration block exists, not which algorithm it specifies",
+      "iso27001": [
+        "A.8.24 (Use of cryptography)"
+      ],
+      "observed": "aws_s3_bucket_server_side_encryption_configuration.employee_docs: encryption configuration present",
+      "remediation": "Add an aws_s3_bucket_server_side_encryption_configuration resource for the bucket.",
+      "resource_address": "aws_s3_bucket.employee_docs",
+      "rule_id": "IAC-S3-003",
+      "severity": "MEDIUM",
+      "source_file": "s3.tf",
+      "status": "PASS",
+      "title": "S3 bucket has a server-side encryption configuration"
+    },
+    {
+      "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 5.2",
+      "detail": "",
+      "iso27001": [
+        "A.8.20 (Networks security)"
+      ],
+      "observed": "no ingress rule opens an admin port to 0.0.0.0/0",
+      "remediation": "Scope the CIDR to a known admin range, or replace the rule with SSM Session Manager.",
+      "resource_address": "aws_security_group.web_sg",
+      "rule_id": "IAC-SG-001",
+      "severity": "CRITICAL",
+      "source_file": "security_group.tf",
+      "status": "PASS",
+      "title": "Security group does not expose an admin port to the internet"
+    },
+    {
+      "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 5.2",
+      "detail": "",
+      "iso27001": [
+        "A.8.20 (Networks security)"
+      ],
+      "observed": "no inline ingress blocks",
+      "remediation": "Scope the CIDR to a known admin range, or replace the rule with SSM Session Manager.",
+      "resource_address": "aws_security_group.private_sg",
+      "rule_id": "IAC-SG-001",
+      "severity": "CRITICAL",
+      "source_file": "security_group.tf",
+      "status": "PASS",
+      "title": "Security group does not expose an admin port to the internet"
+    },
+    {
+      "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 5.6",
+      "detail": "",
+      "iso27001": [
+        "A.8.20 (Networks security)",
+        "A.5.15 (Access control)"
+      ],
+      "observed": "http_tokens = required",
+      "remediation": "Add a metadata_options block with http_tokens = \"required\".",
+      "resource_address": "aws_instance.app",
+      "rule_id": "IAC-EC2-001",
+      "severity": "HIGH",
+      "source_file": "ec2.tf",
+      "status": "PASS",
+      "title": "EC2 instance requires IMDSv2"
+    }
+  ],
+  "generated_at": "2026-08-28T00:00:00+00:00",
+  "parse_errors": [],
+  "pass_count": 4,
+  "resource_count": 9,
+  "unknown_count": 0
+}

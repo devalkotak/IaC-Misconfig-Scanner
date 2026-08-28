@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iac-misconfig-scanner"
+version = "0.1.0"
+description = "Parse Terraform configuration and flag misconfigurations against CIS AWS Foundations Benchmark controls before deployment."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Deval Kotak" }]
+license = { text = "MIT" }
+keywords = ["security", "terraform", "iac", "cis-benchmark", "policy-as-code", "aws"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = [
+  # pinned below the 8.x rewrite, which changed hcl2.load()'s return shape
+  # (raw parse-tree strings instead of plain Python values) — see README.
+  "python-hcl2>=4.3,<5",
+]
+
+[project.scripts]
+iac-misconfig-scanner = "iac_misconfig_scanner.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/devalkotak/IaC-Misconfig-Scanner"
+Repository = "https://github.com/devalkotak/IaC-Misconfig-Scanner"
+Issues = "https://github.com/devalkotak/IaC-Misconfig-Scanner/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

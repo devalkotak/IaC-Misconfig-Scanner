@@ -1,0 +1,167 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "aws_s3_bucket.employee_docs"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "s3.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "S3 bucket has Block Public Access enabled on all four settings \u2014 observed: aws_s3_bucket_public_access_block.employee_docs: block_public_acls=false, block_public_policy=false, ignore_public_acls=false, restrict_public_buckets=false"
+          },
+          "ruleId": "IAC-S3-001"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "aws_s3_bucket.employee_docs"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "s3.tf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "S3 bucket policy denies non-TLS requests \u2014 observed: no aws_s3_bucket_policy resource references this bucket"
+          },
+          "ruleId": "IAC-S3-002"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/devalkotak/IaC-Misconfig-Scanner",
+          "name": "iac-misconfig-scanner",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "A bucket with any Block Public Access flag disabled (or the resource absent entirely) can be made public by a single subsequent ACL or bucket policy change."
+              },
+              "help": {
+                "text": "Add an aws_s3_bucket_public_access_block resource with all four flags set to true."
+              },
+              "id": "IAC-S3-001",
+              "name": "S3 bucket has Block Public Access enabled on all four settings",
+              "properties": {
+                "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 2.1.4",
+                "iso27001": [
+                  "A.8.3 (Information access restriction)"
+                ],
+                "severity": "HIGH"
+              },
+              "shortDescription": {
+                "text": "S3 bucket has Block Public Access enabled on all four settings"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Without a policy Deny statement keyed on aws:SecureTransport, objects can be requested over plain HTTP."
+              },
+              "help": {
+                "text": "Attach an aws_s3_bucket_policy with a Deny statement on Bool aws:SecureTransport = false."
+              },
+              "id": "IAC-S3-002",
+              "name": "S3 bucket policy denies non-TLS requests",
+              "properties": {
+                "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 2.1.1",
+                "iso27001": [
+                  "A.8.24 (Use of cryptography)"
+                ],
+                "severity": "HIGH"
+              },
+              "shortDescription": {
+                "text": "S3 bucket policy denies non-TLS requests"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "No CIS AWS Foundations requirement covers default encryption directly; this is an ISO 27001 A.8.24 check applied to S3 specifically."
+              },
+              "help": {
+                "text": "Add an aws_s3_bucket_server_side_encryption_configuration resource for the bucket."
+              },
+              "id": "IAC-S3-003",
+              "name": "S3 bucket has a server-side encryption configuration",
+              "properties": {
+                "cis_requirement": "Out of CIS AWS Foundations Benchmark scope",
+                "iso27001": [
+                  "A.8.24 (Use of cryptography)"
+                ],
+                "severity": "MEDIUM"
+              },
+              "shortDescription": {
+                "text": "S3 bucket has a server-side encryption configuration"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "An inline ingress rule allowing 0.0.0.0/0 on port 22 or 3389 exposes remote administration to the entire internet."
+              },
+              "help": {
+                "text": "Scope the CIDR to a known admin range, or replace the rule with SSM Session Manager."
+              },
+              "id": "IAC-SG-001",
+              "name": "Security group does not expose an admin port to the internet",
+              "properties": {
+                "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 5.2",
+                "iso27001": [
+                  "A.8.20 (Networks security)"
+                ],
+                "severity": "CRITICAL"
+              },
+              "shortDescription": {
+                "text": "Security group does not expose an admin port to the internet"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Without http_tokens = required, an SSRF vulnerability in the application can retrieve the instance role's credentials from the metadata service with a plain GET."
+              },
+              "help": {
+                "text": "Add a metadata_options block with http_tokens = \"required\"."
+              },
+              "id": "IAC-EC2-001",
+              "name": "EC2 instance requires IMDSv2",
+              "properties": {
+                "cis_requirement": "CIS AWS Foundations Benchmark v3.0.0 \u2014 5.6",
+                "iso27001": [
+                  "A.8.20 (Networks security)",
+                  "A.5.15 (Access control)"
+                ],
+                "severity": "HIGH"
+              },
+              "shortDescription": {
+                "text": "EC2 instance requires IMDSv2"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
